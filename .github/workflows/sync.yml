@@ -1,0 +1,22 @@
+name: Sync official ARTEX demo release
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
+concurrency: sync-artex-demo
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash sync-release.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          git add web LICENSE
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name=kkkjjj56 -c user.email=187309267+kkkjjj56@users.noreply.github.com commit -m "Sync ARTEX mock release"
+          git push
+
